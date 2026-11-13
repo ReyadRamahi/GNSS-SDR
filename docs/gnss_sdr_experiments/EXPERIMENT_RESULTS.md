@@ -35,6 +35,8 @@ decoding. **The November 13 stock GNSS-SDR replay produced no native PVT fix.
 External-reference lock had not been demonstrated.** These are separate
 open questions; the clock result does not explain the measured software rejection.
 
+> **See also:** the [Nov 2026 rubidium check and independent receiver log](results/findings/2026-11_rubidium-check-and-independent-receiver.md) found no detectable GPS in a separate Nov 9 Lime capture and in the May corrected capture, and traced the 10 Hz PLL bandwidth setting as a separate cause of the tracking treadmill. It has not been reconciled with the NAV decoding reported for the saved recording described here.
+
 The latest **stock 3° baseline replay**, using the installed receiver and unchanged
 90-second input/configuration, completed with **exit 0**, **45 decoded NAV
 subframes**, **2,435 four-valid-pseudorange epochs**, and **no reported/saved native

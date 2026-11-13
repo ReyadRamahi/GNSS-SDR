@@ -21,6 +21,10 @@
 <details>
 <summary>May 2026 observations and archive notes</summary>
 
+> **See also:** the [Nov 2026 rubidium check and independent receiver log](results/findings/2026-11_rubidium-check-and-independent-receiver.md) found no detectable GPS in a separate Nov 9 Lime capture and in the May corrected capture, and traced the 10 Hz PLL bandwidth setting as a separate cause of the tracking treadmill. It has not been reconciled with the NAV decoding reported for the saved recording described here.
+
+Also see [the rubidium check, independent receiver and config bisect log](results/findings/2026-11_rubidium-check-and-independent-receiver.md), which finds no detectable GPS in the Lime captures and traces the 10 Hz PLL setting as a separate cause of the treadmill.
+
 ## May 2026 observations (historical)
 
 - Local F9T XML refresh on `hft02` works.
