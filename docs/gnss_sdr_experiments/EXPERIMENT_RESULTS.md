@@ -2,6 +2,65 @@
 
 > GitHub publication: links below use the repository archive layout. Small text evidence is included; IQ recordings, full observables, source/build copies, binaries and large per-epoch outputs remain on hft02. A clone alone cannot reproduce the experiment without those preserved local inputs.
 
+## December 2, 2026 — LimeSDR satellite selection and carrier smoothing
+
+MATLAB R2026b replayed the code observations and broadcast navigation data exported by GNSS-SDR 0.0.20 from the November 23 LimeSDR capture documented below. This used the existing 300-second recording and ran locally on the Mac. The export contains 125 solution epochs with gaps between observations. We are awaiting confirmation of the building address and antenna mounting location and height.
+
+Horizontal scatter is the 95th percentile of the distances to each method's own median on the specified epochs. Absolute accuracy remains unverified. Four pseudoranges can solve for 3D position and the receiver clock, with no extra measurement for an independent residual check.
+
+| Test | Valid fixes | Horizontal p95 scatter |
+| --- | ---: | ---: |
+| All available GPS PRNs | 125/125 | 63.6 m |
+| 15° elevation mask, equivalent here to omitting PRN 15 | 125/125 | 61.5 m |
+| C/N₀ ≥30 dB-Hz | 125/125 | 63.6 m |
+| C/N₀ ≥35 dB-Hz | 74/125 | 63.3 m (matched baseline 63.2 m) |
+| 25° elevation mask | 22/125 | 240.2 m (matched baseline 82.4 m) |
+| OpenStreetMap mask at 10 m assumed antenna height | 125/125 | 62.9 m |
+| OpenStreetMap masks at 30, 60 and 90 m assumed heights | 125/125 | 63.6 m |
+| Best fixed four-satellite set with full coverage, PRNs 5, 12, 20, 25 | 125/125 | 61.7 m |
+| Best fixed set with full coverage, omit PRN 13 | 125/125 | 60.6 m |
+| 10-sample Hatch smoothing, omit PRN 13 | 125/125 | 51.7 m |
+
+The 15° mask shifted the median position by 13.6 m. The building test used the unsurveyed baseline median, a 400 m ray, flat terrain, and 3.5 m per story where OpenStreetMap supplied floor counts instead of heights. The 10 m scenario flagged PRN 15 in 104 observations. The three higher scenarios flagged none. Several footprints lacked height and the footprint containing the assumed antenna position was skipped. [OpenStreetMap data and attribution](https://www.openstreetmap.org/copyright)
+
+**All 22 fixed satellite sets.** The replay covered all 15 four-PRN sets, six five-PRN sets and the full six-PRN set. The early and late metrics use the first 62 and last 63 observations in time order. The best raw fixed set by first-half scatter among sets retaining at least 90% of first-half fixes omitted PRN 13. Its late-half scatter was 58.8 m against 64.2 m for the baseline, and its late-half p95 distance from its first-half median was 61.4 m. The full-capture ranking uses the same recording it evaluates.
+
+<details>
+<summary>Fix counts and horizontal p95 scatter for every fixed set</summary>
+
+| Allowed GPS PRNs | Full fixes | Full p95 (m) | Early fixes | Early p95 (m) | Late fixes | Late p95 (m) |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| 5, 12, 13, 15, 20, 25 | 125/125 | 63.6 | 62/62 | 61.6 | 63/63 | 64.2 |
+| 12, 13, 15, 20, 25 | 96/125 | 66.3 | 33/62 | 68.0 | 63/63 | 66.2 |
+| 5, 13, 15, 20, 25 | 125/125 | 560.7 | 62/62 | 516.6 | 63/63 | 81.1 |
+| 5, 12, 15, 20, 25 | 125/125 | 60.6 | 62/62 | 61.3 | 63/63 | 58.8 |
+| 5, 12, 13, 20, 25 | 125/125 | 61.5 | 62/62 | 62.3 | 63/63 | 56.9 |
+| 5, 12, 13, 15, 25 | 96/125 | 83.1 | 33/62 | 75.7 | 63/63 | 81.0 |
+| 5, 12, 13, 15, 20 | 96/125 | 138.4 | 33/62 | 88.7 | 63/63 | 111.4 |
+| 5, 12, 13, 15 | 0/125 | — | 0/62 | — | 0/63 | — |
+| 5, 12, 13, 20 | 96/125 | 138.5 | 33/62 | 122.5 | 63/63 | 143.1 |
+| 5, 12, 13, 25 | 96/125 | 276.2 | 33/62 | 246.1 | 63/63 | 278.8 |
+| 5, 12, 15, 20 | 0/125 | — | 0/62 | — | 0/63 | — |
+| 5, 12, 15, 25 | 0/125 | — | 0/62 | — | 0/63 | — |
+| 5, 12, 20, 25 | 125/125 | 61.7 | 62/62 | 61.9 | 63/63 | 59.5 |
+| 5, 13, 15, 20 | 0/125 | — | 0/62 | — | 0/63 | — |
+| 5, 13, 15, 25 | 0/125 | — | 0/62 | — | 0/63 | — |
+| 5, 13, 20, 25 | 96/125 | 80.2 | 33/62 | 81.2 | 63/63 | 80.4 |
+| 5, 15, 20, 25 | 125/125 | 288.8 | 62/62 | 191.3 | 63/63 | 195.8 |
+| 12, 13, 15, 20 | 96/125 | 157.5 | 33/62 | 124.1 | 63/63 | 147.6 |
+| 12, 13, 15, 25 | 0/125 | — | 0/62 | — | 0/63 | — |
+| 12, 13, 20, 25 | 96/125 | 102.5 | 33/62 | 86.4 | 63/63 | 107.8 |
+| 12, 15, 20, 25 | 29/125 | 48.8 | 0/62 | — | 29/63 | 48.8 |
+| 13, 15, 20, 25 | 6/125 | 51.9 | 0/62 | — | 6/63 | 51.9 |
+
+</details>
+
+**Carrier smoothing and static averaging.** The 10-, 30-, and 60-sample Hatch filters propagated L1 carrier phase changes into the code observations. They reset at gaps or when the phase increment differed from integrated Doppler by more than one cycle. The full-capture minimum with all 125 fixes was 51.7 m for the 10-sample filter omitting PRN 13. With all available PRNs, 30-sample smoothing followed by nonoverlapping 10-second median fixes yielded 11.2 m p95 across five windows with at least eight fixes each. The 30-second window test had only one sufficiently populated window for the baseline, so repeatability could not be computed at that interval. No tested method demonstrated 1 m scatter across the capture. [ESA Hatch filter reference](https://gssc.esa.int/navipedia/index.php?title=Carrier-smoothing_of_code_pseudoranges)
+
+**Cloud archive.** Midway reported few clouds at 3,000 ft above ground at 04:53 UTC on November 24 and clear below the station's reporting limit at 05:53 UTC. These airport observations do not resolve individual downtown satellite paths. No cloud-based exclusions were applied. [Iowa State ASOS archive](https://www.mesonet.agron.iastate.edu/request/download.phtml?network=AI__ASOS) · [NOAA ceilometer documentation](https://www.weather.gov/asos/Ceilometer.html)
+
+Once the exact antenna location and mounting height are confirmed, compare horizontal bias and spread against an independent reference, then repeat the comparison on a separate recording.
+
 ## November 23, 2026 CT — 300-second LimeSDR SoapyRemote recording produced a GPS fix
 
 GNSS-SDR **0.0.20** replayed a fresh, 300-second `hft02` LimeSDR capture on an Apple silicon Mac in a Debian ARM64 container with networking disabled. The receiver decoded broadcast GPS L1 C/A navigation messages from the file and obtained a standalone 3D code-based position in downtown Chicago. The run used no injected ephemerides or receiver position. The first fix was at **23:03:00.240 CST on November 23** (05:03:00.240 UTC on November 24).
