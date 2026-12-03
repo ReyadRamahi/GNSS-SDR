@@ -61,6 +61,48 @@ The 15° mask shifted the median position by 13.6 m. The building test used the 
 
 Once the exact antenna location and mounting height are confirmed, compare horizontal bias and spread against an independent reference, then repeat the comparison on a separate recording.
 
+## December 2, 2026 — Carrier continuity and position shifts
+
+A second local MATLAB R2026b pass tested 16 variants on the same LimeSDR RINEX recording. The raw baseline and all new variants yielded 125 positions. For each satellite, we allowed up to 2 or 3 seconds between observations, only when the carrier-phase step agreed with the trapezoid integral of Doppler to within 1 cycle. We tested causal 30-sample Hatch smoothing and an offline median code-minus-carrier offset for each continuous arc. The offline estimator uses observations later in the same arc. A matching phase and Doppler step is a continuity check, with undetected small cycle slips still possible.
+
+| Method | Samples or windows | Horizontal p95 scatter | Matched raw baseline | Median shift from raw per-epoch center |
+| --- | ---: | ---: | ---: | ---: |
+| Prior per-epoch leader, 10-sample Hatch without PRN 13 | 125 fixes | 51.6 m | 63.5 m | 4.1 m |
+| Offline arc median, 2 s maximum gap, PRNs 5, 12, 20, 25 | 125 fixes | 37.3 m | 63.5 m | 14.3 m |
+| Causal Hatch, 3 s maximum gap, PRNs 5, 12, 20, 25 | 125 fixes | 42.8 m | 63.5 m | 9.1 m |
+| 10-sample Hatch without PRN 13, 30 s medians | 8 windows | 9.6 m | 20.7 m | 4.5 m |
+| Causal Hatch, 3 s maximum gap, PRNs 5, 12, 20, 25, 60 s medians | 4 windows | 3.8 m | 12.1 m | 9.2 m |
+
+These metrics use local WGS84 east and north distances, so the baseline p95 is 63.5 m compared with 63.6 m using the spherical approximation in the earlier entry. Window medians used the same nonoverlapping windows and epochs as the raw control, with at least 8 fixes per 30 s window and 16 fixes per 60 s window. The 3.8 m result represents just four estimates from one session. No variant demonstrated 1 m repeatability. The antenna reference is pending. The best offline per-epoch estimate moved 3.8 m west and 13.8 m south of the raw median. Exact estimated coordinates are retained locally for comparison against the eventual antenna survey.
+
+The first-half choice among the eight new causal variants was 30-sample Hatch with a 3 s maximum gap and PRN 13 omitted. Its late-half p95 was 46.0 m versus 64.1 m for the raw baseline. The late-half p95 around its *early-half* center was 46.4 m. This is a temporal check within one session.
+
+<details>
+<summary>All 16 per-epoch variants</summary>
+
+| Variant | Full p95 (m) | East shift (m) | North shift (m) | Late p95 (m) | Late p95 around early center (m) |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| hatch30 gap2 baseline | 45.4 | -0.8 | 2.4 | 43.1 | 45.4 |
+| hatch30 gap2 elevation 15 | 47.5 | -5.3 | -10.8 | 40.9 | 40.9 |
+| hatch30 gap2 leave out 13 | 47.0 | -3.8 | -0.6 | 45.8 | 47.7 |
+| hatch30 gap2 four 05 12 20 25 | 47.3 | -4.6 | -7.9 | 46.8 | 46.8 |
+| arc median gap2 baseline | 54.5 | 0.8 | -3.3 | 55.4 | 56.8 |
+| arc median gap2 elevation 15 | 50.7 | -3.2 | -16.3 | 54.2 | 48.3 |
+| arc median gap2 leave out 13 | 40.1 | -3.0 | -4.7 | 38.5 | 40.6 |
+| arc median gap2 four 05 12 20 25 | 37.3 | -3.8 | -13.8 | 40.7 | 37.4 |
+| hatch30 gap3 baseline | 45.6 | -2.2 | 2.1 | 45.6 | 48.1 |
+| hatch30 gap3 elevation 15 | 47.5 | -5.8 | -10.8 | 48.1 | 45.8 |
+| hatch30 gap3 leave out 13 | 45.6 | -3.9 | 0.1 | 46.0 | 46.4 |
+| hatch30 gap3 four 05 12 20 25 | 42.8 | -4.8 | -7.7 | 45.8 | 48.1 |
+| arc median gap3 baseline | 62.7 | 0.9 | -3.5 | 64.2 | 65.2 |
+| arc median gap3 elevation 15 | 56.8 | -3.2 | -13.8 | 65.3 | 59.3 |
+| arc median gap3 leave out 13 | 51.3 | -3.0 | -4.5 | 40.8 | 39.7 |
+| arc median gap3 four 05 12 20 25 | 48.9 | -3.2 | -13.7 | 43.8 | 39.0 |
+
+</details>
+
+Next comparisons can isolate satellite geometry and tracking. The recorded solution epochs span 258 seconds and have gaps up to 14 seconds. Check which losses came from tracking, validity, or export before interpreting them as dropped samples. On a longer recording, compare all-satellite geometry and downweight weak observations before dropping satellites. For absolute accuracy, test a second frequency to correct ionospheric delay, or compare against nearby simultaneous reference-station measurements. [GNSS geometry and error propagation](https://gssc.esa.int/navipedia/index.php?title=An_intuitive_approach_to_the_GNSS_positioning) · [Dual-frequency and precise corrections](https://gssc.esa.int/navipedia/index.php/PPP_Fundamentals) · [Differential GNSS](https://gssc.esa.int/navipedia/index.php/DGNSS_Fundamentals)
+
 ## November 23, 2026 CT — 300-second LimeSDR SoapyRemote recording produced a GPS fix
 
 GNSS-SDR **0.0.20** replayed a fresh, 300-second `hft02` LimeSDR capture on an Apple silicon Mac in a Debian ARM64 container with networking disabled. The receiver decoded broadcast GPS L1 C/A navigation messages from the file and obtained a standalone 3D code-based position in downtown Chicago. The run used no injected ephemerides or receiver position. The first fix was at **23:03:00.240 CST on November 23** (05:03:00.240 UTC on November 24).
