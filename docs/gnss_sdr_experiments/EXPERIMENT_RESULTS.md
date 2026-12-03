@@ -103,6 +103,14 @@ The first-half choice among the eight new causal variants was 30-sample Hatch wi
 
 Next comparisons can isolate satellite geometry and tracking. The recorded solution epochs span 258 seconds and have gaps up to 14 seconds. Check which losses came from tracking, validity, or export before interpreting them as dropped samples. On a longer recording, compare all-satellite geometry and downweight weak observations before dropping satellites. For absolute accuracy, test a second frequency to correct ionospheric delay, or compare against nearby simultaneous reference-station measurements. [GNSS geometry and error propagation](https://gssc.esa.int/navipedia/index.php?title=An_intuitive_approach_to_the_GNSS_positioning) · [Dual-frequency and precise corrections](https://gssc.esa.int/navipedia/index.php/PPP_Fundamentals) · [Differential GNSS](https://gssc.esa.int/navipedia/index.php/DGNSS_Fundamentals)
 
+### Replay gap audit
+
+We compared the saved GNSS-SDR console positions, valid NMEA GGA fixes, and RINEX observations. After applying the 18-second GPS-to-UTC offset in the RINEX header, all 125 RINEX epochs aligned with the 125 console fixes and the NMEA epochs aligned within 0.01 s. The longest gap between output fixes was 14 seconds in all three outputs. The four complete 60-second windows held 40, 31, 28, and 21 fixes. The last partial window held 5 and was excluded.
+
+Two PRN 13 lock losses were printed early in the replay. During the 14-second gap from 05:06:21 to 05:06:35 UTC, the receiver continued counting elapsed time and logged navigation subframes from all six GPS PRNs. The GNSS-SDR 0.0.20 output path writes RINEX observations after position validity and clock-offset checks, so the released files cannot classify every missing epoch. A saved second replay pointing at the same capture with a byte-identical configuration produced 149 fixes and still had a 14-second maximum gap. A replay variation exists even before changing the position estimator. [GNSS-SDR 0.0.20 PVT output source](https://github.com/gnss-sdr/gnss-sdr/blob/v0.0.20/src/algorithms/PVT/gnuradio_blocks/rtklib_pvt_gs.cc#L2205-L2340)
+
+The next diagnostic is a local file replay with the pre-PVT Observables dump and solver diagnostics enabled. Match valid pseudoranges to each missing fix and check whether observations failed validity, position solving, clock checks, or output scheduling. These checks need no new RF capture.
+
 ## November 23, 2026 CT — 300-second LimeSDR SoapyRemote recording produced a GPS fix
 
 GNSS-SDR **0.0.20** replayed a fresh, 300-second `hft02` LimeSDR capture on an Apple silicon Mac in a Debian ARM64 container with networking disabled. The receiver decoded broadcast GPS L1 C/A navigation messages from the file and obtained a standalone 3D code-based position in downtown Chicago. The run used no injected ephemerides or receiver position. The first fix was at **23:03:00.240 CST on November 23** (05:03:00.240 UTC on November 24).
