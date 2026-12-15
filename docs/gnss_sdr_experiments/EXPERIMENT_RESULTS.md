@@ -2,6 +2,20 @@
 
 > GitHub publication: links below use the repository archive layout. Small text evidence is included; IQ recordings, full observables, source/build copies, binaries and large per-epoch outputs remain on hft02. A clone alone cannot reproduce the experiment without those preserved local inputs.
 
+## December 10, 2026 — Comparison with the group’s GPS reference
+
+The group supplied a GPS position on December 5. We used its latitude and longitude as the evaluation reference, assuming WGS84 coordinates for the same antenna location as the November LimeSDR capture. We evaluated the already computed estimates locally. The GPS reference was supplied after those experiments and was excluded from their position solvers. Absolute coordinates are kept in the local analysis. Height is excluded pending confirmation of the vertical datum and antenna reference point.
+
+| Method | Fixes or windows | Horizontal error of median position | p95 horizontal error to the reference |
+| --- | ---: | ---: | ---: |
+| Raw per-epoch baseline | 125 fixes | 11.08 m | 69.09 m |
+| Offline carrier arc median, PRNs 5, 12, 20, 25 | 125 fixes | 4.24 m | 41.07 m |
+| Offline carrier arc median, omitting PRN 13 | 125 fixes | 5.60 m | 36.59 m |
+| Raw 60-second medians | 4 windows | 9.78 m | 15.67 m |
+| Causal Hatch, up to 3 s gap, PRNs 5, 12, 20, 25, with 60-second medians | 4 windows | 2.16 m | 4.32 m |
+
+The four smoothed one-minute estimates were 2.73, 2.82, 4.59 and 2.25 m from the reference. Their previously reported p95 scatter of 3.78 m was measured around their own median. The 10-sample Hatch filter with a 15° elevation mask had the closest overall median among methods that retained all 125 fixes at 0.15 m, with 51.80 m p95 per-fix error. The closest median and lowest per-fix error came from different methods. Rankings are retrospective and the four-window comparison covers one recording.
+
 ## December 2, 2026 — LimeSDR satellite selection and carrier smoothing
 
 MATLAB R2026b replayed the code observations and broadcast navigation data exported by GNSS-SDR 0.0.20 from the November 23 LimeSDR capture documented below. This used the existing 300-second recording and ran locally on the Mac. The export contains 125 solution epochs with gaps between observations. We are awaiting confirmation of the building address and antenna mounting location and height.
