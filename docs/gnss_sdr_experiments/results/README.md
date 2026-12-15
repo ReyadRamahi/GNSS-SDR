@@ -17,3 +17,4 @@ Record new findings here instead of writing a new dated handoff, so evidence, co
 One file per investigation, named `YYYY-MM_topic.md`. Each states the conclusion first, then the evidence, then open items. Link the logs, configs and figures it relies on.
 
 - [2026-11 Rubidium check and independent receiver](findings/2026-11_rubidium-check-and-independent-receiver.md)
+- [2026-12 Pluto+ GPS captures and a MATLAB position fix](findings/2026-12_pluto-captures-and-matlab-fix.md)
