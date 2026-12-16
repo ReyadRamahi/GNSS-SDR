@@ -333,3 +333,13 @@ Limitation: the capture was only 9.9 seconds. No assistance XML was loaded. The 
 ### 10d. Conclusion
 
 The IQ imbalance was the root cause of all prior tracking failures. With the imbalance removed, the correlator forms a valid input and tracking starts. The next step is a longer capture (2–3 min) to allow bit sync and NAV decode.
+
+## 11. 2026-12-15 Pluto+ GPS reception and positioning
+
+The five-minute recording showed stable power, no observed clipping and no prominent DC spike. The offline search found three GPS signals in at least 74 of 75 four-second intervals. Two more appeared intermittently.
+
+**Receiver replay.** GNSS-SDR did not produce a verified standalone fix. Of 24 tracking starts that could be compared with a strong offline candidate for the same satellite and time interval, only one agreed within 250 Hz. The next step is to test whether the receiver is accepting noise peaks before tracking begins.
+
+**Offline positioning.** A separate decoder recovered enough information to estimate position at 139 of 299 one-second epochs (46.5%). The longest continuous run was eight seconds. Median horizontal error was 49 m and the 95th percentile was 148 m against the approximate lab reference. The reference was used only for evaluation. Decoding relied on later samples, so these results do not establish real-time performance.
+
+Replacing a satellite computed below the horizon reduced median error from 80 m to 51 m across the same 64 epochs. The cause remains unresolved. Independent validation is pending.
