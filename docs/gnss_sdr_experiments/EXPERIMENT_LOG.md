@@ -343,3 +343,25 @@ The five-minute recording showed stable power, no observed clipping and no promi
 **Offline positioning.** A separate decoder recovered enough information to estimate position at 139 of 299 one-second epochs (46.5%). The longest continuous run was eight seconds. Median horizontal error was 49 m and the 95th percentile was 148 m against the approximate lab reference. The reference was used only for evaluation. Decoding relied on later samples, so these results do not establish real-time performance.
 
 Replacing a satellite computed below the horizon reduced median error from 80 m to 51 m across the same 64 epochs. The cause remains unresolved. Independent validation is pending.
+
+## 12. 2026-12-15 — Where the Pluto+ replay failed
+
+The LimeSDR and Pluto+ replays failed at different stages. Both GNSS-SDR versions decoded navigation data on the same five-minute LimeSDR recording with byte-identical configuration files. Only 0.0.20 produced a fix in that comparison. The Pluto+ replay already used 0.0.20 and logged no decoded GPS navigation subframes.
+
+| Replay | GNSS-SDR | GPS navigation subframe messages | Position updates after first fix |
+|---|---|---:|---:|
+| LimeSDR | 0.0.16 | 275 | No fix |
+| LimeSDR | 0.0.20 | 260 | 149 |
+| Pluto+ | 0.0.20 | 0 | No fix |
+
+Counts refer to logged messages, including multiple messages on the same line. The LimeSDR version comparison is a separate run from the earlier 125-epoch result. The Pluto+ recording and configuration differ from the LimeSDR comparison, so this does not isolate a hardware or version effect on Pluto+.
+
+### 12a. Acquisition and tracking
+
+The Pluto+ replay logged 228 tracking starts and 216 losses of lock. A Python reconstruction matched all 242 logged acquisition decisions and their selected frequency and code delay. In a separate simulation, the same decision rule accepted noise alone in 153 of 160 trials. A stricter threshold reduced this to 7 of 160, but neither setting correctly acquired any of 64 simulated signals at 21 dB-Hz.
+
+A four-second offline search recovered 24 of 24 simulated signals at 21 dB-Hz in a separate test. On the recording, 304 of 320 candidate peaks predicted a matching peak in the next four-second block within 100 Hz and five samples. These results suggest that short searches often handed noise peaks to the tracker. They do not establish continuous lock or a hardware fault.
+
+### 12b. Offline positioning
+
+Doppler smoothing reduced median horizontal error from 49.3 m to 37.4 m with a five-second window that reset at gaps. A 15-second window allowing up to two missing seconds reduced the median to 22.6 m and the 95th percentile from 148.2 m to 71.3 m. Bridging gaps relies on less certain Doppler estimates. All comparisons used the same 139 retrospective epochs. Availability did not improve, and the standalone receiver still produced no verified fix.
